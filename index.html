@@ -101,9 +101,38 @@
       background-position: right 0.45rem center;
       background-size: 0.8rem;
     }
+    /* Let the dashboard grow at browser zoom and keep drawing areas measurable. */
+    #dashboard-shell { min-height: 100vh; }
+    #dashboard-main { grid-template-rows: auto; align-content: start; }
+    #dashboard-header { height: auto; }
+    #dashboard-header > div { max-width: 100%; }
+    #dashboard-header h1 { white-space: normal; }
+    #dashboard-header > div:last-child { min-width: 0; }
+    #dashboard-header #lastUpdateLabel { white-space: normal; }
+    #dashboard-main > section,
+    #dashboard-main > section > div { min-width: 0; }
+    .dashboard-plot { position: relative; flex: 1 0 auto; min-height: 112px; }
+    .dashboard-plot--effectiveness { min-height: 144px; }
+    .dashboard-plot canvas { position: absolute; inset: 0; }
+    #dashboard-main [aria-label="Bottom Watchlists"] { height: auto; }
+    #dashboard-main [aria-label="Bottom Watchlists"] > div { min-height: 164px; }
+    #dashboard-main #warningTableBody { overflow-wrap: anywhere; }
+    #dashboard-main .effectiveness-heading { flex-wrap: wrap; }
+    @media (min-width: 1024px) {
+      #sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; }
+      #sidebar[hidden] { display: none; }
+      #dashboard-main [aria-label="Charts and Section Performance"] > div:first-child {
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 1023px) {
+      #sidebar { overflow-y: auto; height: 100vh; height: 100dvh; }
+      .dashboard-plot { min-height: 128px; }
+      .dashboard-plot--effectiveness { min-height: 158px; }
+    }
   </style>
 </head>
-<body class="bg-grid-pattern antialiased selection:bg-sky-500/30 selection:text-sky-200 min-h-screen lg:h-screen lg:overflow-hidden flex">
+<body class="bg-grid-pattern antialiased selection:bg-sky-500/30 selection:text-sky-200 min-h-screen flex">
 
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden lg:hidden"></div>
@@ -202,13 +231,13 @@
   </aside>
 
   <!-- RIGHT MAIN CONTENT SHELL -->
-  <div class="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
+  <div id="dashboard-shell" class="flex-1 flex flex-col min-w-0">
 
     <!-- COMPACT TOP HEADER BAR (h-12 = 48px) -->
-    <header class="header-glass shrink-0 min-h-[48px] lg:h-12 px-3 py-1.5 lg:py-0 flex flex-wrap items-center justify-between gap-2 z-20">
+    <header id="dashboard-header" class="header-glass shrink-0 min-h-[48px] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-20">
       <!-- Left Title & Live Demo Pill -->
       <div class="flex items-center gap-2 min-w-0">
-        <button id="openSidebarBtn" class="lg:hidden p-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-200 hover:text-white">
+        <button id="openSidebarBtn" type="button" aria-label="เปิดหรือพับเมนู" aria-controls="sidebar" aria-expanded="false" class="shrink-0 p-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-200 hover:text-white">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <h1 class="font-display font-bold text-sm sm:text-base text-white tracking-tight truncate">
@@ -269,7 +298,7 @@
     </header>
 
     <!-- ==================== 16:9 SINGLE-SCREEN GRID WORKSPACE ==================== -->
-    <main class="flex-1 min-h-0 p-2.5 grid grid-cols-1 lg:grid-rows-[auto_auto_1fr_164px] gap-2.5 lg:overflow-hidden">
+    <main id="dashboard-main" class="flex-1 min-h-0 p-2.5 grid grid-cols-1 gap-2.5">
 
       <!-- ROW 1: DAILY STATUS (6 COMPACT HORIZONTAL KPI CARDS) -->
       <section aria-label="Daily Status" class="min-h-0">
@@ -476,7 +505,7 @@
               </div>
               <span id="badge-avail-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0">92.8%</span>
             </div>
-            <div class="relative flex-1 min-h-0 w-full">
+            <div class="dashboard-plot w-full">
               <canvas id="availChart"></canvas>
             </div>
           </div>
@@ -490,7 +519,7 @@
               </div>
               <span id="badge-mtbf-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0">148.7 h</span>
             </div>
-            <div class="relative flex-1 min-h-0 w-full">
+            <div class="dashboard-plot w-full">
               <canvas id="mtbfChart"></canvas>
             </div>
           </div>
@@ -504,7 +533,7 @@
               </div>
               <span id="badge-bd-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/35 shrink-0">56.4 h</span>
             </div>
-            <div class="relative flex-1 min-h-0 w-full">
+            <div class="dashboard-plot w-full">
               <canvas id="bdChart"></canvas>
             </div>
           </div>
@@ -518,7 +547,7 @@
               </div>
               <span id="badge-mttr-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35 shrink-0">3.44 h</span>
             </div>
-            <div class="relative flex-1 min-h-0 w-full">
+            <div class="dashboard-plot w-full">
               <canvas id="mttrChart"></canvas>
             </div>
           </div>
@@ -558,14 +587,14 @@
 
           <!-- Bottom: Maintenance Effectiveness Combo Chart -->
           <div class="glass-card rounded-xl p-2.5 flex-1 min-h-[170px] lg:min-h-0 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+            <div class="effectiveness-heading flex items-center justify-between gap-2 mb-1 shrink-0">
               <h2 class="font-display font-bold text-xs text-white truncate">Maintenance Effectiveness</h2>
               <div class="flex items-center gap-2 text-[10px] font-mono shrink-0">
                 <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-xs bg-sky-400 inline-block"></span>PM Finish</span>
                 <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>BD Events</span>
               </div>
             </div>
-            <div class="relative flex-1 min-h-0 w-full">
+            <div class="dashboard-plot w-full dashboard-plot--effectiveness">
               <canvas id="effectivenessChart"></canvas>
             </div>
           </div>
@@ -573,8 +602,8 @@
         </div>
       </section>
 
-      <!-- ROW 4: BOTTOM WATCHLISTS (FIXED COMPACT HEIGHT h-[164px] ON DESKTOP) -->
-      <section aria-label="Bottom Watchlists" class="min-h-0 lg:h-[164px] grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+      <!-- ROW 4: BOTTOM WATCHLISTS -->
+      <section aria-label="Bottom Watchlists" class="min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
 
         <!-- Left 7 Cols: Machine Warning Table -->
         <div class="lg:col-span-7 glass-card rounded-xl p-2.5 flex flex-col min-h-0">
@@ -1333,23 +1362,44 @@
       });
     });
 
-    // Mobile Sidebar Toggle
+    // Match the desktop layout breakpoint used by the navigation.
     const sidebar = document.getElementById('sidebar');
     const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const sidebarButton = document.getElementById('openSidebarBtn');
+    const desktopLayout = matchMedia('(min-width: 1024px)');
+    let desktopCollapsed = false;
+    let mobileOpen = false;
 
-    function openMobileSidebar() {
-      sidebar.classList.remove('-translate-x-full');
-      sidebarBackdrop.classList.remove('hidden');
+    function renderSidebar() {
+      const isDesktop = desktopLayout.matches;
+      const expanded = isDesktop ? !desktopCollapsed : mobileOpen;
+      sidebar.hidden = isDesktop && desktopCollapsed;
+      sidebar.inert = !expanded;
+      sidebar.classList.toggle('-translate-x-full', !mobileOpen);
+      sidebarBackdrop.classList.toggle('hidden', isDesktop || !mobileOpen);
+      sidebarButton.setAttribute('aria-expanded', String(expanded));
     }
 
     function closeMobileSidebar() {
-      sidebar.classList.add('-translate-x-full');
-      sidebarBackdrop.classList.add('hidden');
+      mobileOpen = false;
+      renderSidebar();
     }
 
-    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    sidebarButton.addEventListener('click', () => {
+      if (desktopLayout.matches) desktopCollapsed = !desktopCollapsed;
+      else mobileOpen = !mobileOpen;
+      renderSidebar();
+    });
     document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
     sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+    desktopLayout.addEventListener('change', closeMobileSidebar);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && mobileOpen) {
+        closeMobileSidebar();
+        sidebarButton.focus();
+      }
+    });
+    renderSidebar();
 
     // Filter & Search Listeners
     document.getElementById('periodFilter').addEventListener('change', () => {prepareFilters();updateDashboard();});
