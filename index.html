@@ -822,7 +822,7 @@
       if(pending)return pending;
       pending=(async()=>{
         try{
-          const response=await fetch('./data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+          const response=await fetch('./data.jason',{cache:'no-store',signal:AbortSignal.timeout(12000)});
           if(!response.ok)throw Error('HTTP '+response.status);
           const text=await response.text();
           if(text!==lastPayload){
@@ -844,7 +844,7 @@
           }
           status().textContent=source.sample?'ข้อมูลตัวอย่าง':'ข้อมูล CMMS';
         }catch(error){
-          status().textContent=source?'โหลดไม่สำเร็จ · แสดงชุดก่อนหน้า':'อ่าน data.json ไม่สำเร็จ';
+          status().textContent=source?'โหลดไม่สำเร็จ · แสดงชุดก่อนหน้า':'อ่าน data.jason ไม่สำเร็จ';
         }
       })();
       try{await pending;}finally{pending=null;}
