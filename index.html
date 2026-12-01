@@ -130,6 +130,35 @@
       .dashboard-plot { min-height: 128px; }
       .dashboard-plot--effectiveness { min-height: 158px; }
     }
+  
+    [aria-label="Daily Status"],
+    [aria-label="Performance Overview"] { container-type: inline-size; }
+    .dashboard-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .5rem;
+    }
+    @container (min-width: 420px) {
+      .dashboard-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @container (min-width: 760px) {
+      .dashboard-card-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .dashboard-card-grid > .glass-card { min-width: 0; }
+    .dashboard-card-grid .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+    .dashboard-daily-cards > .glass-card {
+      min-height: 74px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: .25rem;
+    }
+    .dashboard-daily-cards > .glass-card > div:first-child { align-items: flex-start; }
+    .dashboard-daily-cards > .glass-card > span:last-child { align-self: flex-end; }
+    .dashboard-daily-cards #eq-longest { overflow-wrap: anywhere; }
+    .dashboard-daily-cards > .glass-card > div:first-child > div:last-child > div:last-child { flex-wrap: wrap; }
+    .dashboard-performance-cards > .glass-card { min-height: 62px; gap: .15rem; }
+    .dashboard-performance-cards > .glass-card > div { flex-wrap: wrap; gap: .125rem .25rem; }
+    .dashboard-performance-cards > .glass-card > div > :last-child { margin-inline-start: auto; }
   </style>
 </head>
 <body class="bg-grid-pattern antialiased selection:bg-sky-500/30 selection:text-sky-200 min-h-screen flex">
@@ -302,7 +331,7 @@
 
       <!-- ROW 1: DAILY STATUS (6 COMPACT HORIZONTAL KPI CARDS) -->
       <section aria-label="Daily Status" class="min-h-0">
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div class="dashboard-card-grid dashboard-daily-cards">
 
           <!-- 1. PM Work -->
           <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
@@ -413,7 +442,7 @@
 
       <!-- ROW 2: PERFORMANCE OVERVIEW (6 ULTRA-CLEAN COMPACT KPI CARDS) -->
       <section aria-label="Performance Overview" class="min-h-0">
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div class="dashboard-card-grid dashboard-performance-cards">
 
           <!-- 1. Availability -->
           <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
