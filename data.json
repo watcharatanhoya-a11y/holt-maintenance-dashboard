@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "sample": true,
+  "days": {
+    "2026-12-01": {
+      "dataAsOf": "2026-12-01T11:00:00+07:00",
+      "views": [
+        {
+          "plant": "All",
+          "section": "All",
+          "daily": {
+            "pmWork": 68,
+            "pmWorkDelta": "▲ +6",
+            "pmFinish": 64,
+            "pmFinishDelta": "▲ +5",
+            "bmmWork": 16,
+            "bmmWorkDelta": "▲ +2",
+            "bmmClose": 14,
+            "bmmCloseDelta": "▲ +3",
+            "stop": 2,
+            "stopDelta": "▼ -1",
+            "longest": 18.5,
+            "longestEq": "RX1-AR Coat",
+            "longestDelta": "▼ -6.2 h"
+          },
+          "performance": {
+            "avail": 92.8,
+            "availDelta": "▼ -1.6 pp",
+            "bd": 56.4,
+            "bdDelta": "▲ +12.8 h",
+            "mtbf": 148.7,
+            "mtbfDelta": "▼ -22.1 h",
+            "mttr": 3.44,
+            "mttrDelta": "▲ +0.57 h",
+            "pmComp": 96.2,
+            "pmCompDelta": "▲ +0.8 pp",
+            "ratioPm": 87.5,
+            "ratioBmm": 12.5
+          },
+          "trends": {
+            "labels": [
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec"
+            ],
+            "avail": [
+              91.2,
+              91.8,
+              92.5,
+              93.8,
+              93,
+              92.8
+            ],
+            "bd": [
+              32,
+              45,
+              52,
+              44,
+              54,
+              56.4
+            ],
+            "mtbf": [
+              120,
+              132,
+              148,
+              140,
+              136,
+              148.7
+            ],
+            "mttr": [
+              3.1,
+              3.2,
+              3.5,
+              3.05,
+              3.4,
+              3.44
+            ],
+            "pmJobs": [
+              620,
+              670,
+              740,
+              810,
+              860,
+              900
+            ],
+            "bdEvents": [
+              38,
+              34,
+              29,
+              26,
+              21,
+              18
+            ]
+          },
+          "sections": [
+            {
+              "section": "AR Coat",
+              "plant": "RX1",
+              "avail": 97.1,
+              "bd": 24.5,
+              "mtbf": 168.3,
+              "mttr": 3.2,
+              "pmComp": 98
+            },
+            {
+              "section": "Dip",
+              "plant": "RX2",
+              "avail": 96,
+              "bd": 38.2,
+              "mtbf": 141.7,
+              "mttr": 3.9,
+              "pmComp": 96
+            },
+            {
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "avail": 95.9,
+              "bd": 23.3,
+              "mtbf": 132.1,
+              "mttr": 3.8,
+              "pmComp": 96.7
+            }
+          ],
+          "warnings": [
+            {
+              "equipment": "AR-02",
+              "section": "AR Coat",
+              "plant": "RX1",
+              "wo": "WO-026518",
+              "status": "Breakdown",
+              "type": "critical",
+              "elapsed": "18.5 h",
+              "rootCause": "Supcold unit high discharge temperature alarm & chamber vacuum pressure hold failure during coating cycle.",
+              "tech": "Somchai K. (Senior Vacuum Eng.)",
+              "parts": "Cold Head Seal Kit (In Stock)",
+              "eta": "2.5 h remaining",
+              "actionNote": "เปลี่ยนชุดซีล Supcold และกำลังทำ Vacuum Leak Check ที่ระดับ 10⁻⁵ Torr ก่อนส่งคืนไลน์ผลิต"
+            },
+            {
+              "equipment": "Dip Tank #1",
+              "section": "Dip",
+              "plant": "RX2",
+              "wo": "WO-026521",
+              "status": "Breakdown",
+              "type": "critical",
+              "elapsed": "14.2 h",
+              "rootCause": "Primary chemical circulation pump mechanical seal leakage triggered thermal overload protection.",
+              "tech": "Nattapong P. (Dip Line Tech)",
+              "parts": "Mechanical Seal #DP-09 (Issued)",
+              "eta": "1.5 h remaining",
+              "actionNote": "ประกอบปั๊มตัวสำรองเรียบร้อย อยู่ระหว่างไล่อากาศและทดสอบอัตราการไหลสารเคมี"
+            },
+            {
+              "equipment": "Dryer #1",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "wo": "WO-026497",
+              "status": "PM Overdue (D+2)",
+              "type": "overdue",
+              "elapsed": "2.0 h",
+              "rootCause": "Scheduled monthly HEPA filter differential pressure check & blower belt tensioning delayed due to continuous production run.",
+              "tech": "Wichai S. (Suntech PM Team)",
+              "parts": "HEPA Filter H13 (Ready)",
+              "eta": "Scheduled 14:00 today",
+              "actionNote": "ประสานงานฝ่ายผลิตขอหยุดเครื่องช่วงเปลี่ยนกะ 14:00 น. เพื่อเข้าทำ PM ให้เสร็จภายใน 2 ชม."
+            },
+            {
+              "equipment": "Pump #3",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "wo": "WO-026503",
+              "status": "Unfinished Repair",
+              "type": "unfinished",
+              "elapsed": "6.4 h",
+              "rootCause": "Rotary vane backing pump oil mist separator clogging causing elevated exhaust backpressure.",
+              "tech": "Anucha T. (Mechanical Tech)",
+              "parts": "Exhaust Filter & Oil (In Progress)",
+              "eta": "1.0 h remaining",
+              "actionNote": "ล้างห้องน้ำมันและเปลี่ยนไส้กรอง Oil Mist ใหม่ กำลังรันทดสอบอุณหภูมิต่อเนื่อง"
+            }
+          ],
+          "lowestMtbf": [
+            {
+              "machine": "DIP-01",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 112.4,
+              "cases": 5,
+              "note": "Sensor & level switch intermittent trip on Tank 2."
+            },
+            {
+              "machine": "AR-02",
+              "section": "AR Coat",
+              "plant": "RX1",
+              "value": 118.7,
+              "cases": 4,
+              "note": "Supcold & Cryo regeneration cycle delay."
+            },
+            {
+              "machine": "SUN-03",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "value": 121.5,
+              "cases": 4,
+              "note": "Spin chuck alignment & pneumatic valve wear."
+            }
+          ],
+          "highestMttr": [
+            {
+              "machine": "AR-02",
+              "section": "AR Coat",
+              "plant": "RX1",
+              "value": 5.6,
+              "cases": 3,
+              "note": "Requires full chamber vent and high-vacuum pump down."
+            },
+            {
+              "machine": "DIP-01",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 4.9,
+              "cases": 3,
+              "note": "Chemical drain & safety flushing required before repair."
+            },
+            {
+              "machine": "SUN-03",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "value": 4.7,
+              "cases": 2,
+              "note": "Tight access around drive motor & heater housing."
+            }
+          ]
+        }
+      ]
+    },
+    "2026-11-01": {
+      "dataAsOf": "2026-11-01T18:00:00+07:00",
+      "views": [
+        {
+          "plant": "All",
+          "section": "All",
+          "daily": {
+            "pmWork": 65,
+            "pmWorkDelta": "▲ +3",
+            "pmFinish": 63,
+            "pmFinishDelta": "▲ +4",
+            "bmmWork": 14,
+            "bmmWorkDelta": "▼ -1",
+            "bmmClose": 13,
+            "bmmCloseDelta": "▲ +2",
+            "stop": 1,
+            "stopDelta": "▼ -1",
+            "longest": 15.2,
+            "longestEq": "RX2-Dip",
+            "longestDelta": "▼ -2.8 h"
+          },
+          "performance": {
+            "avail": 93,
+            "availDelta": "▼ -0.8 pp",
+            "bd": 54,
+            "bdDelta": "▲ +10.0 h",
+            "mtbf": 136,
+            "mtbfDelta": "▼ -4.0 h",
+            "mttr": 3.4,
+            "mttrDelta": "▲ +0.35 h",
+            "pmComp": 96,
+            "pmCompDelta": "▼ -0.8 pp",
+            "ratioPm": 85.5,
+            "ratioBmm": 14.5
+          },
+          "trends": {
+            "labels": [
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov"
+            ],
+            "avail": [
+              90.9,
+              91.2,
+              91.8,
+              92.5,
+              93.8,
+              93
+            ],
+            "bd": [
+              36.5,
+              32,
+              45,
+              52,
+              44,
+              54
+            ],
+            "mtbf": [
+              118,
+              120,
+              132,
+              148,
+              140,
+              136
+            ],
+            "mttr": [
+              3.22,
+              3.1,
+              3.2,
+              3.5,
+              3.05,
+              3.4
+            ],
+            "pmJobs": [
+              595,
+              620,
+              670,
+              740,
+              810,
+              860
+            ],
+            "bdEvents": [
+              40,
+              38,
+              34,
+              29,
+              26,
+              21
+            ]
+          },
+          "sections": [
+            {
+              "section": "AR Coat",
+              "plant": "RX1",
+              "avail": 96.8,
+              "bd": 21,
+              "mtbf": 162.5,
+              "mttr": 3.1,
+              "pmComp": 97.5
+            },
+            {
+              "section": "Dip",
+              "plant": "RX2",
+              "avail": 95.8,
+              "bd": 33,
+              "mtbf": 138.2,
+              "mttr": 3.7,
+              "pmComp": 95.5
+            },
+            {
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "avail": 96,
+              "bd": 20.5,
+              "mtbf": 134,
+              "mttr": 3.4,
+              "pmComp": 96.2
+            }
+          ],
+          "warnings": [
+            {
+              "equipment": "DIP-01",
+              "section": "Dip",
+              "plant": "RX2",
+              "wo": "WO-026112",
+              "status": "Breakdown",
+              "type": "critical",
+              "elapsed": "15.2 h",
+              "rootCause": "Ultrasonic generator board overcurrent fault on pre-clean tank.",
+              "tech": "Nattapong P. (Dip Line Tech)",
+              "parts": "Generator PCB #UG-04 (Issued)",
+              "eta": "Closed",
+              "actionNote": "เปลี่ยนบอร์ด Ultrasonic และปรับจูนความถี่ 40kHz เรียบร้อย"
+            },
+            {
+              "equipment": "A43",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "wo": "WO-026140",
+              "status": "Unfinished Repair",
+              "type": "unfinished",
+              "elapsed": "5.0 h",
+              "rootCause": "Ion gun power supply filament current fluctuation during AR layer deposition.",
+              "tech": "Somchai K. (Senior Vacuum Eng.)",
+              "parts": "Cathode Filament Set (In Stock)",
+              "eta": "Completed",
+              "actionNote": "เปลี่ยนชุดไส้หลอด Ion Gun และทดสอบยิงพลาสม่าเสถียร"
+            }
+          ],
+          "lowestMtbf": [
+            {
+              "machine": "DIP-01",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 114,
+              "cases": 5,
+              "note": "Ultrasonic & level sensor fault."
+            },
+            {
+              "machine": "A43",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 120.2,
+              "cases": 4,
+              "note": "Ion gun filament wear."
+            },
+            {
+              "machine": "SUN-03",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "value": 123.8,
+              "cases": 3,
+              "note": "Pneumatic index valve sluggish."
+            }
+          ],
+          "highestMttr": [
+            {
+              "machine": "DIP-01",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 5.1,
+              "cases": 3,
+              "note": "Tank drain & ultrasonic module swap."
+            },
+            {
+              "machine": "A43",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 4.6,
+              "cases": 2,
+              "note": "Vacuum chamber vent & pump down."
+            },
+            {
+              "machine": "SUN-03",
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "value": 4.2,
+              "cases": 2,
+              "note": "Drive belt & sensor alignment."
+            }
+          ]
+        }
+      ]
+    },
+    "2026-10-01": {
+      "dataAsOf": "2026-10-01T18:00:00+07:00",
+      "views": [
+        {
+          "plant": "All",
+          "section": "All",
+          "daily": {
+            "pmWork": 62,
+            "pmWorkDelta": "▲ +4",
+            "pmFinish": 62,
+            "pmFinishDelta": "▲ +6",
+            "bmmWork": 12,
+            "bmmWorkDelta": "▼ -3",
+            "bmmClose": 12,
+            "bmmCloseDelta": "▲ +1",
+            "stop": 0,
+            "stopDelta": "▼ -2",
+            "longest": 11.6,
+            "longestEq": "RX3-AR Coat",
+            "longestDelta": "▼ -3.4 h"
+          },
+          "performance": {
+            "avail": 93.8,
+            "availDelta": "▲ +1.3 pp",
+            "bd": 44,
+            "bdDelta": "▼ -8.0 h",
+            "mtbf": 140,
+            "mtbfDelta": "▼ -8.0 h",
+            "mttr": 3.05,
+            "mttrDelta": "▼ -0.45 h",
+            "pmComp": 96.8,
+            "pmCompDelta": "▲ +1.1 pp",
+            "ratioPm": 86,
+            "ratioBmm": 14
+          },
+          "trends": {
+            "labels": [
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct"
+            ],
+            "avail": [
+              90.4,
+              90.9,
+              91.2,
+              91.8,
+              92.5,
+              93.8
+            ],
+            "bd": [
+              41,
+              36.5,
+              32,
+              45,
+              52,
+              44
+            ],
+            "mtbf": [
+              114,
+              118,
+              120,
+              132,
+              148,
+              140
+            ],
+            "mttr": [
+              3.35,
+              3.22,
+              3.1,
+              3.2,
+              3.5,
+              3.05
+            ],
+            "pmJobs": [
+              565,
+              595,
+              620,
+              670,
+              740,
+              810
+            ],
+            "bdEvents": [
+              43,
+              40,
+              38,
+              34,
+              29,
+              26
+            ]
+          },
+          "sections": [
+            {
+              "section": "AR Coat",
+              "plant": "RX3",
+              "avail": 97.6,
+              "bd": 18.2,
+              "mtbf": 172,
+              "mttr": 2.9,
+              "pmComp": 98.5
+            },
+            {
+              "section": "Dip",
+              "plant": "RX2",
+              "avail": 96.4,
+              "bd": 25.8,
+              "mtbf": 146.5,
+              "mttr": 3.2,
+              "pmComp": 96.5
+            },
+            {
+              "section": "Suntech",
+              "plant": "SUNTECH",
+              "avail": 96.1,
+              "bd": 19.4,
+              "mtbf": 136,
+              "mttr": 3.1,
+              "pmComp": 97
+            }
+          ],
+          "warnings": [
+            {
+              "equipment": "A33",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "wo": "WO-025801",
+              "status": "Unfinished Repair",
+              "type": "unfinished",
+              "elapsed": "4.5 h",
+              "rootCause": "Poly cold unit refrigerant charge pressure drop causing slow cool-down rate.",
+              "tech": "Somchai K. (Senior Vacuum Eng.)",
+              "parts": "R-404A & Flare Fitting (Issued)",
+              "eta": "Completed",
+              "actionNote": "แก้ไขจุดรั่วข้อต่อท่อและเติมสารทำความเย็นตามสเปกเรียบร้อย"
+            },
+            {
+              "equipment": "C14",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "wo": "WO-025814",
+              "status": "PM Overdue (D+1)",
+              "type": "overdue",
+              "elapsed": "1.5 h",
+              "rootCause": "Sup cold unit intermittent start relay inspection pending line window.",
+              "tech": "Prasert M. (Electrical Tech)",
+              "parts": "Control Relay Omron (In Stock)",
+              "eta": "Completed",
+              "actionNote": "เปลี่ยนชุดรีเลย์ควบคุมและทดสอบสตาร์ท 10 รอบผ่านปกติ"
+            }
+          ],
+          "lowestMtbf": [
+            {
+              "machine": "A33",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 119.5,
+              "cases": 4,
+              "note": "Poly cold unit temperature drift."
+            },
+            {
+              "machine": "DIP-02",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 124,
+              "cases": 3,
+              "note": "Heater SSR module replacement."
+            },
+            {
+              "machine": "C14",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 128.4,
+              "cases": 3,
+              "note": "Sup cold start sequence delay."
+            }
+          ],
+          "highestMttr": [
+            {
+              "machine": "A33",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 4.8,
+              "cases": 3,
+              "note": "Refrigerant evacuation & vacuum recharge."
+            },
+            {
+              "machine": "C14",
+              "section": "AR Coat",
+              "plant": "RX3",
+              "value": 4.1,
+              "cases": 2,
+              "note": "Control cabinet wiring trace."
+            },
+            {
+              "machine": "DIP-02",
+              "section": "Dip",
+              "plant": "RX2",
+              "value": 3.9,
+              "cases": 2,
+              "note": "Tank drain & thermal sensor calibration."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOYA | HOLT Maintenance Dashboard (16:9 Single-Screen)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Sarabun', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Sarabun', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #060b16;
+      --card-bg: rgba(13, 21, 38, 0.78);
+      --card-border: rgba(56, 189, 248, 0.18);
+      --card-hover-border: rgba(56, 189, 248, 0.45);
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.06) 0%, transparent 42%);
+      color: #e2e8f0;
+    }
+
+    .bg-grid-pattern {
+      background-size: 28px 28px;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 24px -8px rgba(2, 6, 23, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--card-hover-border);
+      box-shadow: 0 8px 26px -6px rgba(14, 165, 233, 0.18), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-glass {
+      background: rgba(8, 14, 27, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid rgba(56, 189, 248, 0.15);
+    }
+
+    .header-glass {
+      background: rgba(6, 11, 22, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    .nav-active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.24) 0%, rgba(59, 130, 246, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #ffffff;
+      box-shadow: 0 0 16px -4px rgba(14, 165, 233, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.25);
+      border-radius: 9999px;
+    }
+
+    select.modern-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2338bdf8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.45rem center;
+      background-size: 0.8rem;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern antialiased selection:bg-sky-500/30 selection:text-sky-200 min-h-screen lg:h-screen lg:overflow-hidden flex">
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+  <!-- COMPACT LEFT SIDEBAR (w-48 = 192px) -->
+  <aside id="sidebar" class="sidebar-glass fixed lg:static top-0 left-0 z-40 h-screen w-48 shrink-0 flex flex-col justify-between p-2.5 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+    <div class="flex flex-col min-h-0">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800/80">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/25 ring-1 ring-white/20 shrink-0">
+            <span class="font-display font-extrabold text-white text-xs tracking-tighter">H</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span class="font-display font-extrabold text-white tracking-wider text-sm leading-none">HOYA</span>
+              <span class="text-[9px] font-mono px-1 py-0.2 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30 leading-none">IIoT</span>
+            </div>
+            <p class="text-[10px] text-slate-400 font-medium truncate mt-0.5">HOLT Maintenance</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white p-1 rounded">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Compact Search Box -->
+      <div class="relative mb-2.5">
+        <svg class="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="ค้นหาเครื่อง / WO..." class="w-full bg-slate-900/90 text-[11px] text-slate-200 placeholder-slate-500 border border-slate-700/80 rounded-lg py-1.5 pl-7 pr-6 outline-none focus:border-sky-400/60 transition" />
+        <button id="clearSearchBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[10px]">✕</button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <div class="text-[9px] font-semibold uppercase tracking-wider text-slate-500 px-2 mb-1">Navigation</div>
+      <nav class="space-y-0.5 overflow-y-auto pr-0.5" id="navMenu">
+        <button data-nav="overview" class="nav-link nav-active w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition">
+          <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke-width="2"/></svg>
+          <span class="truncate">Overview</span>
+        </button>
+
+        <button data-nav="department" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span class="truncate">Department</span>
+        </button>
+
+        <button data-nav="machine" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2" stroke-width="2"/><circle cx="12" cy="11" r="3" stroke-width="2"/><path d="M8 21h8" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="truncate">Machine</span>
+          <span class="ml-auto font-mono text-[9px] px-1 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">2</span>
+        </button>
+
+        <button data-nav="pm-wo" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="truncate">PM &amp; Work Order</span>
+        </button>
+
+        <button data-nav="spare-part" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+          <span class="truncate">Spare Part</span>
+        </button>
+
+        <button data-nav="analysis-ai" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="truncate">Analysis &amp; AI</span>
+        </button>
+
+        <button data-nav="report" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="truncate">Report</span>
+        </button>
+
+        <button data-nav="data" class="nav-link w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" stroke-width="2"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke-width="2"/></svg>
+          <span class="truncate">Data</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Compact Sync Status -->
+    <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+      <div class="px-2 py-1.5 rounded-lg bg-slate-900/90 border border-emerald-500/25 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+          </span>
+          <span class="font-mono text-[10px] font-semibold text-emerald-300"><span id="dataMode" role="status">กำลังอ่านข้อมูล</span></span>
+        </div>
+        <span class="text-[9px] font-mono text-slate-400">132 M/C</span>
+      </div>
+      <div class="px-2 py-1 rounded-lg bg-slate-900/60 border border-slate-800 text-[9px] font-mono text-slate-400 truncate text-center">
+        Drive → GitHub → Cloudflare
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN CONTENT SHELL -->
+  <div class="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
+
+    <!-- COMPACT TOP HEADER BAR (h-12 = 48px) -->
+    <header class="header-glass shrink-0 min-h-[48px] lg:h-12 px-3 py-1.5 lg:py-0 flex flex-wrap items-center justify-between gap-2 z-20">
+      <!-- Left Title & Live Demo Pill -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="openSidebarBtn" class="lg:hidden p-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-200 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="font-display font-bold text-sm sm:text-base text-white tracking-tight truncate">
+          HOYA <span class="text-sky-400 font-normal mx-0.5">|</span> HOLT Maintenance Dashboard
+        </h1>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Live Demo
+        </span>
+        <span id="activeTabPill" class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+          Overview Mode
+        </span>
+      </div>
+
+      <!-- Right Compact Global Filters & Timestamp -->
+      <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+        <!-- Period Dropdown -->
+        <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1">
+          <svg class="w-3 h-3 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke-width="2"/><line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/></svg>
+          <span class="text-[10px] text-slate-400 hidden sm:inline">Period:</span>
+          <select aria-label="Period" id="periodFilter" class="modern-select bg-transparent text-[11px] font-semibold text-white pr-4 outline-none cursor-pointer">
+            <option value="2026-12-01" class="bg-slate-900 text-white" selected>01 Dec 2026</option>
+            <option value="2026-11-01" class="bg-slate-900 text-white">01 Nov 2026</option>
+            <option value="2026-10-01" class="bg-slate-900 text-white">01 Oct 2026</option>
+          </select>
+        </div>
+
+        <!-- Plant Dropdown -->
+        <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1">
+          <span class="text-[10px] text-slate-400">Plant:</span>
+          <select aria-label="Plant" id="plantFilter" class="modern-select bg-transparent text-[11px] font-semibold text-white pr-4 outline-none cursor-pointer">
+            <option value="All" class="bg-slate-900 text-white" selected>All</option>
+            <option value="RX1" class="bg-slate-900 text-white">RX1</option>
+            <option value="RX2" class="bg-slate-900 text-white">RX2</option>
+            <option value="RX3" class="bg-slate-900 text-white">RX3</option>
+            <option value="MASS" class="bg-slate-900 text-white">MASS</option>
+            <option value="SUNTECH" class="bg-slate-900 text-white">SUNTECH</option>
+          </select>
+        </div>
+
+        <!-- Section Dropdown -->
+        <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1">
+          <span class="text-[10px] text-slate-400">Section:</span>
+          <select aria-label="Section" id="sectionFilter" class="modern-select bg-transparent text-[11px] font-semibold text-white pr-4 outline-none cursor-pointer">
+            <option value="All" class="bg-slate-900 text-white" selected>All</option>
+            <option value="AR Coat" class="bg-slate-900 text-white">AR Coat</option>
+            <option value="Dip" class="bg-slate-900 text-white">Dip</option>
+            <option value="Suntech" class="bg-slate-900 text-white">Suntech</option>
+          </select>
+        </div>
+
+        <!-- Sync Timestamp -->
+        <button id="syncBtn" title="Sync Data" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 rounded-lg px-2 py-1 text-[10px] font-mono transition active:scale-95">
+          <svg id="syncIcon" class="w-3 h-3 text-sky-400 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span id="lastUpdateLabel" class="hidden md:inline">Last update 01 Dec 2026 11:00 ICT</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 16:9 SINGLE-SCREEN GRID WORKSPACE ==================== -->
+    <main class="flex-1 min-h-0 p-2.5 grid grid-cols-1 lg:grid-rows-[auto_auto_1fr_164px] gap-2.5 lg:overflow-hidden">
+
+      <!-- ROW 1: DAILY STATUS (6 COMPACT HORIZONTAL KPI CARDS) -->
+      <section aria-label="Daily Status" class="min-h-0">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+
+          <!-- 1. PM Work -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-slate-400 truncate leading-tight">PM Work</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-pm-work" class="font-mono text-lg xl:text-xl font-bold text-white leading-none">68</span>
+                  <span class="text-[10px] text-slate-400">Jobs</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-pm-work" class="font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-1.5 py-0.5 rounded shrink-0">▲ +6</span>
+          </div>
+
+          <!-- 2. PM Finish -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-slate-400 truncate leading-tight">PM Finish</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-pm-finish" class="font-mono text-lg xl:text-xl font-bold text-white leading-none">64</span>
+                  <span class="text-[10px] text-slate-400">Jobs</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-pm-finish" class="font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-1.5 py-0.5 rounded shrink-0">▲ +5</span>
+          </div>
+
+          <!-- 3. BMM Work -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-slate-400 truncate leading-tight">BMM Work</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-bmm-work" class="font-mono text-lg xl:text-xl font-bold text-white leading-none">16</span>
+                  <span class="text-[10px] text-slate-400">Jobs</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-bmm-work" class="font-mono text-[10px] font-semibold text-rose-300 bg-rose-500/10 border border-rose-400/25 px-1.5 py-0.5 rounded shrink-0">▲ +2</span>
+          </div>
+
+          <!-- 4. BMM Close -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-slate-400 truncate leading-tight">BMM Close</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-bmm-close" class="font-mono text-lg xl:text-xl font-bold text-white leading-none">14</span>
+                  <span class="text-[10px] text-slate-400">Jobs</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-bmm-close" class="font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-1.5 py-0.5 rounded shrink-0">▲ +3</span>
+          </div>
+
+          <!-- 5. Machine Stop (on hold) -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 border-rose-500/35 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 shrink-0 relative">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-lg bg-rose-400 opacity-20"></span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><line x1="10" y1="9" x2="10" y2="15" stroke-width="2.2" stroke-linecap="round"/><line x1="14" y1="9" x2="14" y2="15" stroke-width="2.2" stroke-linecap="round"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-rose-200 truncate leading-tight">Machine Stop <span class="text-rose-400/80">(on hold)</span></div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-stop" class="font-mono text-lg xl:text-xl font-bold text-rose-400 leading-none">2</span>
+                  <span class="text-[10px] text-rose-200/75">Machines</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-stop" class="font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-1.5 py-0.5 rounded shrink-0">▼ -1</span>
+          </div>
+
+          <!-- 6. Longest Machine Time -->
+          <div class="glass-card rounded-xl p-2 flex items-center justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-400/30 flex items-center justify-center text-violet-300 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 7v5l3 2"/></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold text-slate-400 truncate leading-tight">Longest Machine Time</div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span id="val-longest" class="font-mono text-lg xl:text-xl font-bold text-white leading-none">18.5</span>
+                  <span class="font-mono text-[10px] font-semibold text-violet-300">h</span>
+                  <span id="eq-longest" class="font-mono text-[9px] text-sky-300 truncate">RX1-AR Coat</span>
+                </div>
+              </div>
+            </div>
+            <span id="delta-longest" class="font-mono text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-1.5 py-0.5 rounded shrink-0">▼ -6.2 h</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ROW 2: PERFORMANCE OVERVIEW (6 ULTRA-CLEAN COMPACT KPI CARDS) -->
+      <section aria-label="Performance Overview" class="min-h-0">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+
+          <!-- 1. Availability -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">Availability</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt &ge; 95%</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="perf-avail" class="font-mono text-base xl:text-lg font-bold text-white leading-none">92.8%</span>
+              <span id="perf-avail-delta" class="font-mono text-[10px] font-semibold text-rose-400">▼ -1.6 pp</span>
+            </div>
+          </div>
+
+          <!-- 2. Breakdown Hours -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">Breakdown Hours</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt &le; 40 h</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="perf-bd" class="font-mono text-base xl:text-lg font-bold text-white leading-none">56.4 h</span>
+              <span id="perf-bd-delta" class="font-mono text-[10px] font-semibold text-rose-400">▲ +12.8 h</span>
+            </div>
+          </div>
+
+          <!-- 3. MTBF -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">MTBF</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt &ge; 180 h</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="perf-mtbf" class="font-mono text-base xl:text-lg font-bold text-white leading-none">148.7 h</span>
+              <span id="perf-mtbf-delta" class="font-mono text-[10px] font-semibold text-rose-400">▼ -22.1 h</span>
+            </div>
+          </div>
+
+          <!-- 4. MTTR -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">MTTR</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt &le; 3.0 h</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="perf-mttr" class="font-mono text-base xl:text-lg font-bold text-white leading-none">3.44 h</span>
+              <span id="perf-mttr-delta" class="font-mono text-[10px] font-semibold text-rose-400">▲ +0.57 h</span>
+            </div>
+          </div>
+
+          <!-- 5. PM Compliance -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">PM Compliance</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt &ge; 95%</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span id="perf-pm-comp" class="font-mono text-base xl:text-lg font-bold text-emerald-400 leading-none">96.2%</span>
+              <span id="perf-pm-comp-delta" class="font-mono text-[10px] font-semibold text-emerald-400">▲ +0.8 pp</span>
+            </div>
+          </div>
+
+          <!-- 6. PM : BMM -->
+          <div class="glass-card rounded-xl px-2.5 py-1.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-semibold text-slate-300 truncate">PM : BMM</span>
+              <span class="font-mono text-[9px] text-slate-400 bg-slate-800/90 px-1.5 py-0.2 rounded shrink-0">Tgt 80:20</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-1 gap-1">
+              <span id="perf-ratio" class="font-mono text-sm xl:text-base font-bold text-white leading-none truncate">87.5% : 12.5%</span>
+              <span class="font-mono text-[9px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-1.5 py-0.2 rounded shrink-0">✓ OK</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ROW 3: CHARTS & SECTION PERFORMANCE (FLEXIBLE 1FR HEIGHT WITH MIN-H-0) -->
+      <section aria-label="Charts and Section Performance" class="min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+
+        <!-- LEFT 7 COLS: 2x2 GRID OF COMPACT TREND CHARTS -->
+        <div class="lg:col-span-7 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-rows-2 gap-2.5">
+
+          <!-- Chart 1: Availability Trend -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col min-h-[160px] lg:min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="font-display font-bold text-xs text-white truncate">Availability Trend</h2>
+                <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">Tgt &ge; 95%</span>
+              </div>
+              <span id="badge-avail-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0">92.8%</span>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="availChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: MTBF Trend -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col min-h-[160px] lg:min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="font-display font-bold text-xs text-white truncate">MTBF Trend</h2>
+                <span class="text-[10px] font-mono text-emerald-400 hidden sm:inline">Good &ge; 180h</span>
+              </div>
+              <span id="badge-mtbf-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/35 shrink-0">148.7 h</span>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="mtbfChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Breakdown Hours Trend -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col min-h-[160px] lg:min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="font-display font-bold text-xs text-white truncate">Breakdown Hours Trend</h2>
+                <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">Tgt &le; 40h</span>
+              </div>
+              <span id="badge-bd-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/35 shrink-0">56.4 h</span>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="bdChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: MTTR Trend -->
+          <div class="glass-card rounded-xl p-2.5 flex flex-col min-h-[160px] lg:min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <h2 class="font-display font-bold text-xs text-white truncate">MTTR Trend</h2>
+                <span class="text-[10px] font-mono text-emerald-400 hidden sm:inline">Good &le; 3.0h</span>
+              </div>
+              <span id="badge-mttr-trend" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35 shrink-0">3.44 h</span>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="mttrChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT 5 COLS: SECTION PERFORMANCE TABLE (TOP) + MAINTENANCE EFFECTIVENESS (BOTTOM) -->
+        <div class="lg:col-span-5 min-h-0 flex flex-col gap-2.5">
+
+          <!-- Top: Section Performance Compact Table -->
+          <div class="glass-card rounded-xl p-2.5 shrink-0">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <h2 class="font-display font-bold text-xs text-white">Section Performance</h2>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400">MTD Summary</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[10px] font-semibold text-slate-400">
+                    <th class="py-1 pr-2">Section</th>
+                    <th class="py-1 px-1.5 text-center">Availability</th>
+                    <th class="py-1 px-1.5 text-right">BD (h)</th>
+                    <th class="py-1 px-1.5 text-right">MTBF</th>
+                    <th class="py-1 px-1.5 text-right">MTTR</th>
+                    <th class="py-1 pl-1.5 text-right">PM Comp.</th>
+                  </tr>
+                </thead>
+                <tbody id="sectionTableBody" class="divide-y divide-slate-800/70 font-mono text-[11px]">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bottom: Maintenance Effectiveness Combo Chart -->
+          <div class="glass-card rounded-xl p-2.5 flex-1 min-h-[170px] lg:min-h-0 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
+              <h2 class="font-display font-bold text-xs text-white truncate">Maintenance Effectiveness</h2>
+              <div class="flex items-center gap-2 text-[10px] font-mono shrink-0">
+                <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-xs bg-sky-400 inline-block"></span>PM Finish</span>
+                <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>BD Events</span>
+              </div>
+            </div>
+            <div class="relative flex-1 min-h-0 w-full">
+              <canvas id="effectivenessChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ROW 4: BOTTOM WATCHLISTS (FIXED COMPACT HEIGHT h-[164px] ON DESKTOP) -->
+      <section aria-label="Bottom Watchlists" class="min-h-0 lg:h-[164px] grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+
+        <!-- Left 7 Cols: Machine Warning Table -->
+        <div class="lg:col-span-7 glass-card rounded-xl p-2.5 flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <h2 class="font-display font-bold text-xs text-white">Machine Warning</h2>
+              <span class="text-[10px] text-slate-400 hidden sm:inline">· คลิกแถวเพื่อดูรายละเอียด</span>
+            </div>
+            <span id="warningBadgeCount" class="font-mono text-[10px] font-semibold px-2 py-0.2 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/30">4 Active</span>
+          </div>
+
+          <div class="overflow-y-auto overflow-x-auto flex-1 min-h-0">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-[#0d1526] z-10">
+                <tr class="border-b border-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th class="py-1 px-2">Equipment</th>
+                  <th class="py-1 px-2">Section</th>
+                  <th class="py-1 px-2">Work Order</th>
+                  <th class="py-1 px-2">Status</th>
+                  <th class="py-1 px-2 text-right">Elapsed</th>
+                </tr>
+              </thead>
+              <tbody id="warningTableBody" class="divide-y divide-slate-800/60 text-[11px]">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Machines to Watch (Lowest MTBF & Highest MTTR Side-by-Side) -->
+        <div class="lg:col-span-5 glass-card rounded-xl p-2.5 flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <h2 class="font-display font-bold text-xs text-white">Machines to Watch</h2>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400">Top 3 Repeat Risk</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0 overflow-y-auto">
+            <!-- Sub-table 1: Lowest MTBF -->
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800/90 p-2 flex flex-col justify-between min-h-0">
+              <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800 text-[10px] font-bold text-slate-200">
+                <span><span class="text-rose-400 font-mono">↓</span> Lowest MTBF</span>
+                <span class="font-mono text-slate-500 font-normal">MTBF / Case</span>
+              </div>
+              <div id="lowestMtbfList" class="space-y-1 my-auto">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+
+            <!-- Sub-table 2: Highest MTTR -->
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800/90 p-2 flex flex-col justify-between min-h-0">
+              <div class="flex items-center justify-between pb-1 mb-1 border-b border-slate-800 text-[10px] font-bold text-slate-200">
+                <span><span class="text-amber-400 font-mono">↑</span> Highest MTTR</span>
+                <span class="font-mono text-slate-500 font-normal">MTTR / Case</span>
+              </div>
+              <div id="highestMttrList" class="space-y-1 my-auto">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER DETAIL DRAWER -->
+  <div id="detailDrawerOverlay" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300">
+    <div id="detailDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#0b1324] border-l border-sky-500/30 shadow-2xl p-5 flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+      <div>
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span id="drawerSeverityDot" class="w-3 h-3 rounded-full bg-rose-500"></span>
+            <div>
+              <h3 id="drawerTitle" class="font-display font-bold text-base text-white">AR-02 · WO-026518</h3>
+              <p id="drawerSubtitle" class="text-xs text-slate-400">RX1 · AR Coat Section</p>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Status & Timer Cards -->
+        <div class="mt-3.5 grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Status</div>
+            <div id="drawerStatus" class="mt-0.5 font-semibold text-sm text-rose-400">Breakdown</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="text-[11px] text-slate-400">Elapsed / Metric</div>
+            <div id="drawerElapsed" class="mt-0.5 font-mono font-bold text-sm text-white">18.5 h</div>
+          </div>
+        </div>
+
+        <!-- Telemetry & Assignment Info -->
+        <div class="mt-3.5 space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/90 space-y-1.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Root Cause &amp; Symptom</div>
+            <p id="drawerRootCause" class="text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/90 space-y-2">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Assigned Technician &amp; Parts</div>
+            <div class="flex justify-between py-1 border-b border-slate-800/80">
+              <span class="text-slate-400">Assigned Technician</span>
+              <span id="drawerTech" class="font-semibold text-white"></span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-800/80">
+              <span class="text-slate-400">Parts Status</span>
+              <span id="drawerParts" class="font-mono text-amber-300"></span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">Est. Recovery</span>
+              <span id="drawerEta" class="font-mono text-emerald-300"></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800/90 space-y-1.5">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Action Log</div>
+            <p id="drawerActionNote" class="text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="pt-3.5 mt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-mono text-slate-500">CMMS WorkOrder Sync</span>
+        <button id="acknowledgeBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-sky-500/20">
+          รับทราบ / บันทึกติดตาม
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastMsg" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-emerald-400/40 text-emerald-300 text-xs font-semibold shadow-2xl">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">อัปเดตสถานะการติดตามเรียบร้อย</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MULTI-PERIOD DATASET STORE
+    // =========================================================================
+    const DEMO = {"schemaVersion":1,"sample":true,"days":{"2026-12-01":{"dataAsOf":"2026-12-01T11:00:00+07:00","views":[{"plant":"All","section":"All","daily":{"pmWork":68,"pmWorkDelta":"▲ +6","pmFinish":64,"pmFinishDelta":"▲ +5","bmmWork":16,"bmmWorkDelta":"▲ +2","bmmClose":14,"bmmCloseDelta":"▲ +3","stop":2,"stopDelta":"▼ -1","longest":18.5,"longestEq":"RX1-AR Coat","longestDelta":"▼ -6.2 h"},"performance":{"avail":92.8,"availDelta":"▼ -1.6 pp","bd":56.4,"bdDelta":"▲ +12.8 h","mtbf":148.7,"mtbfDelta":"▼ -22.1 h","mttr":3.44,"mttrDelta":"▲ +0.57 h","pmComp":96.2,"pmCompDelta":"▲ +0.8 pp","ratioPm":87.5,"ratioBmm":12.5},"trends":{"labels":["Jul","Aug","Sep","Oct","Nov","Dec"],"avail":[91.2,91.8,92.5,93.8,93,92.8],"bd":[32,45,52,44,54,56.4],"mtbf":[120,132,148,140,136,148.7],"mttr":[3.1,3.2,3.5,3.05,3.4,3.44],"pmJobs":[620,670,740,810,860,900],"bdEvents":[38,34,29,26,21,18]},"sections":[{"section":"AR Coat","plant":"RX1","avail":97.1,"bd":24.5,"mtbf":168.3,"mttr":3.2,"pmComp":98},{"section":"Dip","plant":"RX2","avail":96,"bd":38.2,"mtbf":141.7,"mttr":3.9,"pmComp":96},{"section":"Suntech","plant":"SUNTECH","avail":95.9,"bd":23.3,"mtbf":132.1,"mttr":3.8,"pmComp":96.7}],"warnings":[{"equipment":"AR-02","section":"AR Coat","plant":"RX1","wo":"WO-026518","status":"Breakdown","type":"critical","elapsed":"18.5 h","rootCause":"Supcold unit high discharge temperature alarm & chamber vacuum pressure hold failure during coating cycle.","tech":"Somchai K. (Senior Vacuum Eng.)","parts":"Cold Head Seal Kit (In Stock)","eta":"2.5 h remaining","actionNote":"เปลี่ยนชุดซีล Supcold และกำลังทำ Vacuum Leak Check ที่ระดับ 10⁻⁵ Torr ก่อนส่งคืนไลน์ผลิต"},{"equipment":"Dip Tank #1","section":"Dip","plant":"RX2","wo":"WO-026521","status":"Breakdown","type":"critical","elapsed":"14.2 h","rootCause":"Primary chemical circulation pump mechanical seal leakage triggered thermal overload protection.","tech":"Nattapong P. (Dip Line Tech)","parts":"Mechanical Seal #DP-09 (Issued)","eta":"1.5 h remaining","actionNote":"ประกอบปั๊มตัวสำรองเรียบร้อย อยู่ระหว่างไล่อากาศและทดสอบอัตราการไหลสารเคมี"},{"equipment":"Dryer #1","section":"Suntech","plant":"SUNTECH","wo":"WO-026497","status":"PM Overdue (D+2)","type":"overdue","elapsed":"2.0 h","rootCause":"Scheduled monthly HEPA filter differential pressure check & blower belt tensioning delayed due to continuous production run.","tech":"Wichai S. (Suntech PM Team)","parts":"HEPA Filter H13 (Ready)","eta":"Scheduled 14:00 today","actionNote":"ประสานงานฝ่ายผลิตขอหยุดเครื่องช่วงเปลี่ยนกะ 14:00 น. เพื่อเข้าทำ PM ให้เสร็จภายใน 2 ชม."},{"equipment":"Pump #3","section":"Suntech","plant":"SUNTECH","wo":"WO-026503","status":"Unfinished Repair","type":"unfinished","elapsed":"6.4 h","rootCause":"Rotary vane backing pump oil mist separator clogging causing elevated exhaust backpressure.","tech":"Anucha T. (Mechanical Tech)","parts":"Exhaust Filter & Oil (In Progress)","eta":"1.0 h remaining","actionNote":"ล้างห้องน้ำมันและเปลี่ยนไส้กรอง Oil Mist ใหม่ กำลังรันทดสอบอุณหภูมิต่อเนื่อง"}],"lowestMtbf":[{"machine":"DIP-01","section":"Dip","plant":"RX2","value":112.4,"cases":5,"note":"Sensor & level switch intermittent trip on Tank 2."},{"machine":"AR-02","section":"AR Coat","plant":"RX1","value":118.7,"cases":4,"note":"Supcold & Cryo regeneration cycle delay."},{"machine":"SUN-03","section":"Suntech","plant":"SUNTECH","value":121.5,"cases":4,"note":"Spin chuck alignment & pneumatic valve wear."}],"highestMttr":[{"machine":"AR-02","section":"AR Coat","plant":"RX1","value":5.6,"cases":3,"note":"Requires full chamber vent and high-vacuum pump down."},{"machine":"DIP-01","section":"Dip","plant":"RX2","value":4.9,"cases":3,"note":"Chemical drain & safety flushing required before repair."},{"machine":"SUN-03","section":"Suntech","plant":"SUNTECH","value":4.7,"cases":2,"note":"Tight access around drive motor & heater housing."}]}]},"2026-11-01":{"dataAsOf":"2026-11-01T18:00:00+07:00","views":[{"plant":"All","section":"All","daily":{"pmWork":65,"pmWorkDelta":"▲ +3","pmFinish":63,"pmFinishDelta":"▲ +4","bmmWork":14,"bmmWorkDelta":"▼ -1","bmmClose":13,"bmmCloseDelta":"▲ +2","stop":1,"stopDelta":"▼ -1","longest":15.2,"longestEq":"RX2-Dip","longestDelta":"▼ -2.8 h"},"performance":{"avail":93,"availDelta":"▼ -0.8 pp","bd":54,"bdDelta":"▲ +10.0 h","mtbf":136,"mtbfDelta":"▼ -4.0 h","mttr":3.4,"mttrDelta":"▲ +0.35 h","pmComp":96,"pmCompDelta":"▼ -0.8 pp","ratioPm":85.5,"ratioBmm":14.5},"trends":{"labels":["Jun","Jul","Aug","Sep","Oct","Nov"],"avail":[90.9,91.2,91.8,92.5,93.8,93],"bd":[36.5,32,45,52,44,54],"mtbf":[118,120,132,148,140,136],"mttr":[3.22,3.1,3.2,3.5,3.05,3.4],"pmJobs":[595,620,670,740,810,860],"bdEvents":[40,38,34,29,26,21]},"sections":[{"section":"AR Coat","plant":"RX1","avail":96.8,"bd":21,"mtbf":162.5,"mttr":3.1,"pmComp":97.5},{"section":"Dip","plant":"RX2","avail":95.8,"bd":33,"mtbf":138.2,"mttr":3.7,"pmComp":95.5},{"section":"Suntech","plant":"SUNTECH","avail":96,"bd":20.5,"mtbf":134,"mttr":3.4,"pmComp":96.2}],"warnings":[{"equipment":"DIP-01","section":"Dip","plant":"RX2","wo":"WO-026112","status":"Breakdown","type":"critical","elapsed":"15.2 h","rootCause":"Ultrasonic generator board overcurrent fault on pre-clean tank.","tech":"Nattapong P. (Dip Line Tech)","parts":"Generator PCB #UG-04 (Issued)","eta":"Closed","actionNote":"เปลี่ยนบอร์ด Ultrasonic และปรับจูนความถี่ 40kHz เรียบร้อย"},{"equipment":"A43","section":"AR Coat","plant":"RX3","wo":"WO-026140","status":"Unfinished Repair","type":"unfinished","elapsed":"5.0 h","rootCause":"Ion gun power supply filament current fluctuation during AR layer deposition.","tech":"Somchai K. (Senior Vacuum Eng.)","parts":"Cathode Filament Set (In Stock)","eta":"Completed","actionNote":"เปลี่ยนชุดไส้หลอด Ion Gun และทดสอบยิงพลาสม่าเสถียร"}],"lowestMtbf":[{"machine":"DIP-01","section":"Dip","plant":"RX2","value":114,"cases":5,"note":"Ultrasonic & level sensor fault."},{"machine":"A43","section":"AR Coat","plant":"RX3","value":120.2,"cases":4,"note":"Ion gun filament wear."},{"machine":"SUN-03","section":"Suntech","plant":"SUNTECH","value":123.8,"cases":3,"note":"Pneumatic index valve sluggish."}],"highestMttr":[{"machine":"DIP-01","section":"Dip","plant":"RX2","value":5.1,"cases":3,"note":"Tank drain & ultrasonic module swap."},{"machine":"A43","section":"AR Coat","plant":"RX3","value":4.6,"cases":2,"note":"Vacuum chamber vent & pump down."},{"machine":"SUN-03","section":"Suntech","plant":"SUNTECH","value":4.2,"cases":2,"note":"Drive belt & sensor alignment."}]}]},"2026-10-01":{"dataAsOf":"2026-10-01T18:00:00+07:00","views":[{"plant":"All","section":"All","daily":{"pmWork":62,"pmWorkDelta":"▲ +4","pmFinish":62,"pmFinishDelta":"▲ +6","bmmWork":12,"bmmWorkDelta":"▼ -3","bmmClose":12,"bmmCloseDelta":"▲ +1","stop":0,"stopDelta":"▼ -2","longest":11.6,"longestEq":"RX3-AR Coat","longestDelta":"▼ -3.4 h"},"performance":{"avail":93.8,"availDelta":"▲ +1.3 pp","bd":44,"bdDelta":"▼ -8.0 h","mtbf":140,"mtbfDelta":"▼ -8.0 h","mttr":3.05,"mttrDelta":"▼ -0.45 h","pmComp":96.8,"pmCompDelta":"▲ +1.1 pp","ratioPm":86,"ratioBmm":14},"trends":{"labels":["May","Jun","Jul","Aug","Sep","Oct"],"avail":[90.4,90.9,91.2,91.8,92.5,93.8],"bd":[41,36.5,32,45,52,44],"mtbf":[114,118,120,132,148,140],"mttr":[3.35,3.22,3.1,3.2,3.5,3.05],"pmJobs":[565,595,620,670,740,810],"bdEvents":[43,40,38,34,29,26]},"sections":[{"section":"AR Coat","plant":"RX3","avail":97.6,"bd":18.2,"mtbf":172,"mttr":2.9,"pmComp":98.5},{"section":"Dip","plant":"RX2","avail":96.4,"bd":25.8,"mtbf":146.5,"mttr":3.2,"pmComp":96.5},{"section":"Suntech","plant":"SUNTECH","avail":96.1,"bd":19.4,"mtbf":136,"mttr":3.1,"pmComp":97}],"warnings":[{"equipment":"A33","section":"AR Coat","plant":"RX3","wo":"WO-025801","status":"Unfinished Repair","type":"unfinished","elapsed":"4.5 h","rootCause":"Poly cold unit refrigerant charge pressure drop causing slow cool-down rate.","tech":"Somchai K. (Senior Vacuum Eng.)","parts":"R-404A & Flare Fitting (Issued)","eta":"Completed","actionNote":"แก้ไขจุดรั่วข้อต่อท่อและเติมสารทำความเย็นตามสเปกเรียบร้อย"},{"equipment":"C14","section":"AR Coat","plant":"RX3","wo":"WO-025814","status":"PM Overdue (D+1)","type":"overdue","elapsed":"1.5 h","rootCause":"Sup cold unit intermittent start relay inspection pending line window.","tech":"Prasert M. (Electrical Tech)","parts":"Control Relay Omron (In Stock)","eta":"Completed","actionNote":"เปลี่ยนชุดรีเลย์ควบคุมและทดสอบสตาร์ท 10 รอบผ่านปกติ"}],"lowestMtbf":[{"machine":"A33","section":"AR Coat","plant":"RX3","value":119.5,"cases":4,"note":"Poly cold unit temperature drift."},{"machine":"DIP-02","section":"Dip","plant":"RX2","value":124,"cases":3,"note":"Heater SSR module replacement."},{"machine":"C14","section":"AR Coat","plant":"RX3","value":128.4,"cases":3,"note":"Sup cold start sequence delay."}],"highestMttr":[{"machine":"A33","section":"AR Coat","plant":"RX3","value":4.8,"cases":3,"note":"Refrigerant evacuation & vacuum recharge."},{"machine":"C14","section":"AR Coat","plant":"RX3","value":4.1,"cases":2,"note":"Control cabinet wiring trace."},{"machine":"DIP-02","section":"Dip","plant":"RX2","value":3.9,"cases":2,"note":"Tank drain & thermal sensor calibration."}]}]}}};
+    const empty = {daily:{},performance:{},trends:{labels:[]},sections:[],warnings:[],lowestMtbf:[],highestMttr:[]};
+    const status = () => document.getElementById('dataMode');
+    const timeFormat = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
+    const fmt = (v,d=0,u='') => Number.isFinite(v) ? v.toFixed(d)+u : '—';
+    const esc = value => String(value ?? '—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+    const lookup = id => document.getElementById(id);
+    let source = null;
+    let pending = null;
+    let lastPayload = '';
+    function valid(payload){
+      return payload?.schemaVersion===1 && typeof payload.sample==='boolean' && !!payload.days &&
+        Object.keys(payload.days).length>0 && Object.entries(payload.days).every(([date,day])=>
+          /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && day &&
+          (day.dataAsOf==null || Number.isFinite(Date.parse(day.dataAsOf))) && Array.isArray(day.views) &&
+          day.views.length>0 && new Set(day.views.map(v=>JSON.stringify([v?.plant,v?.section]))).size===day.views.length &&
+          day.views.every(v=>v && typeof v.plant==='string' && typeof v.section==='string' &&
+            ['sections','warnings','lowestMtbf','highestMttr'].every(k=>v[k]==null ||
+              (Array.isArray(v[k]) && v[k].every(item=>item && typeof item==='object')))));
+    }
+    function setOptions(id,values){
+      const el=lookup(id), before=el.value;
+      el.replaceChildren(...values.map(value=>new Option(value,value)));
+      if(values.includes(before))el.value=before;
+    }
+    function prepareFilters(){
+      const day=source?.days[lookup('periodFilter').value], views=day?.views||[];
+      const reported=views.flatMap(v=>[v,...(v.warnings||[]),...(v.sections||[])]);
+      setOptions('plantFilter',['All',...new Set(reported.map(v=>v.plant).filter(v=>typeof v==='string'&&v!=='All'&&v))]);
+      const plant=lookup('plantFilter').value;
+      setOptions('sectionFilter',['All',...new Set(reported.filter(v=>plant==='All'||!v.plant||v.plant===plant)
+        .map(v=>v.section).filter(v=>typeof v==='string'&&v!=='All'&&v))]);
+    }
+    async function refresh(){
+      if(location.protocol==='file:')return;
+      if(pending)return pending;
+      pending=(async()=>{
+        try{
+          const response=await fetch('./data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+          if(!response.ok)throw Error('HTTP '+response.status);
+          const text=await response.text();
+          if(text!==lastPayload){
+            const payload=JSON.parse(text);
+            if(!valid(payload))throw Error('Invalid dashboard schema');
+            const previous=source, previousDate=lookup('periodFilter').value;
+            try{
+              source=payload;
+              setOptions('periodFilter',Object.keys(payload.days).sort().reverse());
+              prepareFilters();updateDashboard();
+              lastPayload=text;
+            }catch(error){
+              source=previous;
+              setOptions('periodFilter',Object.keys(source?.days||{}).sort().reverse());
+              if(previousDate in (source?.days||{}))lookup('periodFilter').value=previousDate;
+              prepareFilters();updateDashboard();
+              throw error;
+            }
+          }
+          status().textContent=source.sample?'ข้อมูลตัวอย่าง':'ข้อมูล CMMS';
+        }catch(error){
+          status().textContent=source?'โหลดไม่สำเร็จ · แสดงชุดก่อนหน้า':'อ่าน data.json ไม่สำเร็จ';
+        }
+      })();
+      try{await pending;}finally{pending=null;}
+    }
+
+    const NAV_LABELS = {
+      overview: "Overview Mode",
+      department: "Department Focus",
+      machine: "Machine Telemetry",
+      "pm-wo": "PM & Work Order",
+      "spare-part": "Spare Part & Stock",
+      "analysis-ai": "Analysis & AI",
+      report: "PPT Report Summary",
+      data: "CMMS Pipeline"
+    };
+
+    // =========================================================================
+    // 2. CHART.JS SETUP WITH COMPACT AXIS & GOOD ZONE PLUGINS
+    // =========================================================================
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = "'JetBrains Mono', 'Inter', sans-serif";
+    Chart.defaults.font.size = 10;
+
+    const thresholdZonePlugin = {
+      id: 'thresholdZonePlugin',
+      beforeDatasetsDraw(chart, args, options) {
+        if (!options || options.target === undefined) return;
+        const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+        const yPos = y.getPixelForValue(options.target);
+
+        ctx.save();
+        if (options.goodZone === 'above' && yPos > top) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+          ctx.fillRect(left, top, right - left, Math.min(bottom, yPos) - top);
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.9)';
+          ctx.font = "700 9px 'JetBrains Mono', monospace";
+          ctx.fillText('GOOD ZONE', left + 6, top + 11);
+        } else if (options.goodZone === 'below' && yPos < bottom) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.13)';
+          ctx.fillRect(left, Math.max(top, yPos), right - left, bottom - Math.max(top, yPos));
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.9)';
+          ctx.font = "700 9px 'JetBrains Mono', monospace";
+          ctx.fillText('GOOD ZONE', left + 6, bottom - 5);
+        }
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart, args, options) {
+        if (!options || options.target === undefined) return;
+        const { ctx, chartArea: { left, right, top, bottom }, scales: { y } } = chart;
+        const yPos = y.getPixelForValue(options.target);
+        if (yPos >= top && yPos <= bottom) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = '#10b981';
+          ctx.moveTo(left, yPos);
+          ctx.lineTo(right, yPos);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+
+    Chart.register(thresholdZonePlugin);
+
+    let charts = {};
+
+    function initCharts() {
+      const commonGrid = { color: 'rgba(148, 163, 184, 0.09)', drawBorder: false };
+      const commonLayout = { padding: { top: 4, right: 4, bottom: 0, left: 0 } };
+
+      // 1. Availability Trend
+      const availCtx = document.getElementById('availChart').getContext('2d');
+      const availGrad = availCtx.createLinearGradient(0, 0, 0, 120);
+      availGrad.addColorStop(0, 'rgba(56, 189, 248, 0.32)');
+      availGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+      charts.avail = new Chart(availCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Availability (%)',
+            data: [],
+            borderColor: '#38bdf8',
+            backgroundColor: availGrad,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.35,
+            pointBackgroundColor: '#060b16',
+            pointBorderColor: '#38bdf8',
+            pointBorderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: commonLayout,
+          plugins: {
+            legend: { display: false },
+            thresholdZonePlugin: { target: 95, goodZone: null },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: 'rgba(56, 189, 248, 0.4)',
+              borderWidth: 1,
+              callbacks: { label: (ctx) => ` Availability: ${ctx.parsed.y}% (Tgt ≥ 95%)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { padding: 2 } },
+            y: { min: 80, max: 100, grid: commonGrid, ticks: { stepSize: 5, padding: 3, callback: (v) => v + '%' } }
+          }
+        }
+      });
+
+      // 2. MTBF Trend
+      const mtbfCtx = document.getElementById('mtbfChart').getContext('2d');
+      charts.mtbf = new Chart(mtbfCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'MTBF (h)',
+            data: [],
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+            borderWidth: 2,
+            tension: 0.3,
+            pointBackgroundColor: '#060b16',
+            pointBorderColor: '#38bdf8',
+            pointBorderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: commonLayout,
+          plugins: {
+            legend: { display: false },
+            thresholdZonePlugin: { target: 180, goodZone: 'above' },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: 'rgba(56, 189, 248, 0.4)',
+              borderWidth: 1,
+              callbacks: { label: (ctx) => ` MTBF: ${ctx.parsed.y} h (Good ≥ 180 h)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { padding: 2 } },
+            y: { min: 0, max: 250, grid: commonGrid, ticks: { stepSize: 50, padding: 3 } }
+          }
+        }
+      });
+
+      // 3. Breakdown Hours Trend
+      const bdCtx = document.getElementById('bdChart').getContext('2d');
+      charts.bd = new Chart(bdCtx, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Breakdown Hours (h)',
+            data: [],
+            backgroundColor: (ctx) => ctx.dataIndex === 5 ? '#f43f5e' : 'rgba(56, 189, 248, 0.45)',
+            borderColor: (ctx) => ctx.dataIndex === 5 ? '#fb7185' : '#38bdf8',
+            borderWidth: 1,
+            borderRadius: 4,
+            barPercentage: 0.55
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: commonLayout,
+          plugins: {
+            legend: { display: false },
+            thresholdZonePlugin: { target: 40, goodZone: null },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: 'rgba(244, 63, 94, 0.4)',
+              borderWidth: 1,
+              callbacks: { label: (ctx) => ` Breakdown: ${ctx.parsed.y} h (Cap ≤ 40 h)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { padding: 2 } },
+            y: { min: 0, max: 100, grid: commonGrid, ticks: { stepSize: 20, padding: 3 } }
+          }
+        }
+      });
+
+      // 4. MTTR Trend
+      const mttrCtx = document.getElementById('mttrChart').getContext('2d');
+      charts.mttr = new Chart(mttrCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'MTTR (h)',
+            data: [],
+            borderColor: '#fbbf24',
+            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+            borderWidth: 2,
+            tension: 0.3,
+            pointBackgroundColor: '#060b16',
+            pointBorderColor: '#fbbf24',
+            pointBorderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: commonLayout,
+          plugins: {
+            legend: { display: false },
+            thresholdZonePlugin: { target: 3.0, goodZone: 'below' },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: 'rgba(251, 191, 36, 0.4)',
+              borderWidth: 1,
+              callbacks: { label: (ctx) => ` MTTR: ${ctx.parsed.y.toFixed(2)} h (Good ≤ 3.0 h)` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { padding: 2 } },
+            y: { min: 0, max: 5.0, grid: commonGrid, ticks: { stepSize: 1.0, padding: 3 } }
+          }
+        }
+      });
+
+      // 5. Maintenance Effectiveness Combo Chart
+      const effCtx = document.getElementById('effectivenessChart').getContext('2d');
+      charts.eff = new Chart(effCtx, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              type: 'line',
+              label: 'Breakdown Events',
+              data: [],
+              yAxisID: 'y1',
+              borderColor: '#fbbf24',
+              backgroundColor: '#fbbf24',
+              borderWidth: 2,
+              tension: 0.3,
+              pointBackgroundColor: '#060b16',
+              pointBorderColor: '#fbbf24',
+              pointBorderWidth: 2,
+              pointRadius: 3,
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'PM Finish (Jobs)',
+              data: [],
+              yAxisID: 'y',
+              backgroundColor: 'rgba(56, 189, 248, 0.45)',
+              borderColor: '#38bdf8',
+              borderWidth: 1,
+              borderRadius: 4,
+              barPercentage: 0.55,
+              order: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: commonLayout,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: 'rgba(56, 189, 248, 0.4)',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { padding: 2 } },
+            y: {
+              type: 'linear',
+              position: 'left',
+              min: 0,
+              max: 1200,
+              grid: commonGrid,
+              ticks: { stepSize: 300, color: '#7dd3fc', padding: 3 }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 50,
+              grid: { drawOnChartArea: false },
+              ticks: { stepSize: 10, color: '#fbbf24', padding: 3 }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. UI & FILTER RENDER ENGINE
+    // =========================================================================
+    let currentFilteredWarnings = [];
+
+    function updateDashboard() {
+      const period=lookup('periodFilter').value, plant=lookup('plantFilter').value, section=lookup('sectionFilter').value;
+      const search=lookup('searchInput').value.trim().toLowerCase();
+      const day=source?.days[period], exact=day?.views.find(v=>v.plant===plant&&v.section===section);
+      const baseline=day?.views.find(v=>v.plant==='All'&&v.section==='All');
+      const data={...empty,...exact};
+      const idMatch=item=>(plant==='All'||item.plant===plant)&&(section==='All'||item.section===section);
+      const textMatch=(item,fields)=>!search||fields.some(k=>String(item[k]??'').toLowerCase().includes(search));
+      const text=(id,value)=>{lookup(id).textContent=value??'—';};
+      text('lastUpdateLabel',day?.dataAsOf?'Last update '+timeFormat.format(new Date(day.dataAsOf))+' ICT'+(exact?'':' · ไม่มี KPI สำหรับตัวกรองนี้'):'Last update —');
+      lookup('clearSearchBtn').classList.toggle('hidden',!search);
+      for(const [id,k] of [['pm-work','pmWork'],['pm-finish','pmFinish'],['bmm-work','bmmWork'],['bmm-close','bmmClose'],['stop','stop'],['longest','longest']]){
+        text('val-'+id,fmt(data.daily?.[k],k==='longest'?1:0));
+        text('delta-'+id,data.daily?.[k+'Delta']);
+      }
+      text('eq-longest',data.daily?.longestEq);
+      for(const [id,key,d,unit] of [['avail','avail',1,'%'],['bd','bd',1,' h'],['mtbf','mtbf',1,' h'],['mttr','mttr',2,' h'],['pm-comp','pmComp',1,'%']]){
+        const v=fmt(data.performance?.[key],d,unit);
+        text('perf-'+id,v);text('perf-'+id+'-delta',data.performance?.[key+'Delta']);
+        if(id!=='pm-comp')text('badge-'+id+'-trend',v);
+      }
+      const p=data.performance||{};
+      text('perf-ratio',Number.isFinite(p.ratioPm)&&Number.isFinite(p.ratioBmm)?fmt(p.ratioPm,1,'%')+' : '+fmt(p.ratioBmm,1,'%'):'—');
+      for(const [chart,keys] of [[charts.avail,['avail']],[charts.bd,['bd']],[charts.mtbf,['mtbf']],[charts.mttr,['mttr']],[charts.eff,['bdEvents','pmJobs']]]){
+        chart.data.labels=Array.isArray(data.trends?.labels)?data.trends.labels:[];
+        keys.forEach((key,i)=>{chart.data.datasets[i].data=chart.data.labels.map((_,j)=>{
+          const v=data.trends?.[key]?.[j];return Number.isFinite(v)?v:null;
+        });});
+        chart.update();
+      }
+      const warningSource=exact?.warnings??(baseline?.warnings||[]).filter(idMatch);
+      currentFilteredWarnings=warningSource.filter(item=>textMatch(item,['equipment','wo','section','status']));
+      const watchSource=key=>exact?.[key]??(baseline?.[key]||[]).filter(idMatch);
+      const sectionRows=exact?.sections??(baseline?.sections||[]).filter(row=>(plant==='All'||row.plant===plant)&&(section==='All'||row.section===section));
+      // 4. Section Performance Table
+      const secBody = document.getElementById('sectionTableBody');
+      secBody.innerHTML = sectionRows.map(s => {
+        const isSelected = section === s.section;
+        const heatClass = s.avail >= 97.0
+          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+          : s.avail >= 96.0
+            ? 'bg-sky-500/20 text-sky-300 border border-sky-400/35'
+            : 'bg-amber-500/20 text-amber-300 border border-amber-400/35';
+
+        return `
+          <tr class="transition ${isSelected ? 'bg-sky-500/15' : 'hover:bg-slate-800/50'}">
+            <td class="py-1 pr-2 font-sans font-bold text-white">${esc(s.section)}</td>
+            <td class="py-1 px-1.5 text-center">
+              <span class="inline-block px-1.5 py-0.2 rounded font-bold ${heatClass}">${fmt(s.avail,1,'%')}</span>
+            </td>
+            <td class="py-1 px-1.5 text-right text-slate-300">${fmt(s.bd,1)}</td>
+            <td class="py-1 px-1.5 text-right text-slate-300">${fmt(s.mtbf,1)}</td>
+            <td class="py-1 px-1.5 text-right text-slate-300">${fmt(s.mttr,1)}</td>
+            <td class="py-1 pl-1.5 text-right font-semibold text-emerald-400">${fmt(s.pmComp,1,'%')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 5. Machine Warning Table
+      const warnBody = document.getElementById('warningTableBody');
+      document.getElementById('warningBadgeCount').textContent = `${currentFilteredWarnings.length} รายการ`;
+
+      if (currentFilteredWarnings.length === 0) {
+        warnBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400 text-[11px]">
+              ไม่มีรายการแจ้งเตือนที่แสดงสำหรับตัวกรองนี้
+            </td>
+          </tr>`;
+      } else {
+        warnBody.innerHTML = currentFilteredWarnings.map((w, idx) => {
+          let statusBadge = '';
+          let dotHtml = '';
+
+          if (w.type === 'critical') {
+            dotHtml = `<span class="inline-flex rounded-full h-2 w-2 bg-rose-500 shrink-0"></span>`;
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35">${esc(w.status)}</span>`;
+          } else if (w.type === 'overdue') {
+            dotHtml = `<span class="inline-flex rounded-full h-2 w-2 bg-amber-400 shrink-0"></span>`;
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">${esc(w.status)}</span>`;
+          } else {
+            dotHtml = `<span class="inline-flex rounded-full h-2 w-2 bg-orange-400 shrink-0"></span>`;
+            statusBadge = `<span class="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/35">${esc(w.status)}</span>`;
+          }
+
+          return `
+            <tr onclick="openWarningDrawer(${idx})" class="hover:bg-sky-500/10 cursor-pointer transition group">
+              <td class="py-1 px-2 font-bold text-white">
+                <div class="flex items-center gap-1.5">
+                  ${dotHtml}
+                  <span class="group-hover:text-sky-300 transition truncate">${esc(w.equipment)}</span>
+                </div>
+              </td>
+              <td class="py-1 px-2 text-slate-300">${esc(w.section)}</td>
+              <td class="py-1 px-2 font-mono text-sky-300">${esc(w.wo)}</td>
+              <td class="py-1 px-2">${statusBadge}</td>
+              <td class="py-1 px-2 text-right font-mono font-bold ${w.type === 'critical' ? 'text-rose-400' : 'text-amber-300'}">${esc(w.elapsed)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 6. Machines to Watch Lists
+      const filterWatch = (arr) => arr.filter(m => {
+        const matchSec = section === 'All' || m.section === section;
+        const matchPlt = plant === 'All' || m.plant === plant;
+        const matchSrc = !search || String(m.machine??'').toLowerCase().includes(search);
+        return matchSec && matchPlt && matchSrc;
+      });
+
+      const lowMtbf = filterWatch(watchSource('lowestMtbf')).filter(m=>Number.isFinite(m.value)).sort((a,b)=>a.value-b.value).slice(0,3);
+      document.getElementById('lowestMtbfList').innerHTML = lowMtbf.length
+        ? lowMtbf.map((m,index) => `
+            <div data-watch-index="${index}" tabindex="0" role="button" class="flex items-center justify-between px-1.5 py-1 rounded bg-slate-950/60 hover:bg-slate-800/90 border border-slate-800/80 hover:border-sky-500/35 cursor-pointer transition text-[11px]">
+              <span class="font-mono font-bold text-sky-300">${esc(m.machine)}</span>
+              <div class="font-mono text-[10px]">
+                <span class="font-bold text-white">${m.value.toFixed(1)}h</span>
+                <span class="text-slate-500 ml-1">(${esc(m.cases)})</span>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-[10px] text-slate-500 text-center py-2">ไม่มีข้อมูล</div>`;
+      lookup('lowestMtbfList').querySelectorAll('[data-watch-index]').forEach(row=>{
+        const m=lowMtbf[Number(row.dataset.watchIndex)];
+        const open=()=>window.openWatchDrawer(m.machine,m.section,'Lowest MTBF',fmt(m.value,1,' h')+' ('+fmt(m.cases)+' cases)',m.note??'—');
+        row.addEventListener('click',open);
+        row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+      });
+
+      const highMttr = filterWatch(watchSource('highestMttr')).filter(m=>Number.isFinite(m.value)).sort((a,b)=>b.value-a.value).slice(0,3);
+      document.getElementById('highestMttrList').innerHTML = highMttr.length
+        ? highMttr.map((m,index) => `
+            <div data-watch-index="${index}" tabindex="0" role="button" class="flex items-center justify-between px-1.5 py-1 rounded bg-slate-950/60 hover:bg-slate-800/90 border border-slate-800/80 hover:border-amber-500/35 cursor-pointer transition text-[11px]">
+              <span class="font-mono font-bold text-amber-300">${esc(m.machine)}</span>
+              <div class="font-mono text-[10px]">
+                <span class="font-bold text-white">${m.value.toFixed(1)}h</span>
+                <span class="text-slate-500 ml-1">(${esc(m.cases)})</span>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-[10px] text-slate-500 text-center py-2">ไม่มีข้อมูล</div>`;
+      lookup('highestMttrList').querySelectorAll('[data-watch-index]').forEach(row=>{
+        const m=highMttr[Number(row.dataset.watchIndex)];
+        const open=()=>window.openWatchDrawer(m.machine,m.section,'Highest MTTR',fmt(m.value,1,' h')+' ('+fmt(m.cases)+' cases)',m.note??'—');
+        row.addEventListener('click',open);
+        row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});
+      });
+    }
+
+    // =========================================================================
+    // 4. SLIDE-OVER DRAWER & NAVIGATION CONTROLS
+    // =========================================================================
+    const overlay = document.getElementById('detailDrawerOverlay');
+    const drawer = document.getElementById('detailDrawer');
+
+    function showDrawer() {
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        overlay.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function hideDrawer() {
+      overlay.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    window.openWarningDrawer = function(idx) {
+      const item = currentFilteredWarnings[idx];
+      if (!item) return;
+
+      document.getElementById('drawerTitle').textContent = `${item.equipment} · ${item.wo}`;
+      document.getElementById('drawerSubtitle').textContent = `${item.plant} · ${item.section} Section`;
+      document.getElementById('drawerStatus').textContent = item.status;
+      document.getElementById('drawerStatus').className = `mt-0.5 font-semibold text-sm ${item.type === 'critical' ? 'text-rose-400' : 'text-amber-300'}`;
+      document.getElementById('drawerSeverityDot').className = `w-3 h-3 rounded-full ${item.type === 'critical' ? 'bg-rose-500' : 'bg-amber-400'}`;
+      document.getElementById('drawerElapsed').textContent = item.elapsed ?? '—';
+      document.getElementById('drawerRootCause').textContent = item.rootCause ?? '—';
+      document.getElementById('drawerTech').textContent = item.tech ?? '—';
+      document.getElementById('drawerParts').textContent = item.parts ?? '—';
+      document.getElementById('drawerEta').textContent = item.eta ?? '—';
+      document.getElementById('drawerActionNote').textContent = item.actionNote ?? '—';
+
+      showDrawer();
+    };
+
+    window.openWatchDrawer = function(machine, section, category, metric, note) {
+      document.getElementById('drawerTitle').textContent = `${machine} · Watchlist`;
+      document.getElementById('drawerSubtitle').textContent = `${section} Section · ${category}`;
+      document.getElementById('drawerStatus').textContent = category;
+      document.getElementById('drawerStatus').className = 'mt-0.5 font-semibold text-sm text-amber-300';
+      document.getElementById('drawerSeverityDot').className = 'w-3 h-3 rounded-full bg-amber-400';
+      document.getElementById('drawerElapsed').textContent = metric;
+      document.getElementById('drawerRootCause').textContent = note;
+      document.getElementById('drawerTech').textContent = '—';
+      document.getElementById('drawerParts').textContent = '—';
+      document.getElementById('drawerEta').textContent = '—';
+      document.getElementById('drawerActionNote').textContent = '—';
+
+      showDrawer();
+    };
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', hideDrawer);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) hideDrawer(); });
+
+    document.getElementById('acknowledgeBtn').addEventListener('click', () => {
+      hideDrawer();
+      const toast = document.getElementById('toastMsg');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    });
+
+    // Sidebar Navigation
+    document.querySelectorAll('.nav-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach(b => {
+          b.classList.remove('nav-active', 'text-white', 'font-semibold');
+          b.classList.add('text-slate-400', 'font-medium');
+        });
+        btn.classList.add('nav-active', 'text-white', 'font-semibold');
+        btn.classList.remove('text-slate-400', 'font-medium');
+
+        const key = btn.dataset.nav;
+        document.getElementById('activeTabPill').textContent = NAV_LABELS[key] || "Overview Mode";
+        closeMobileSidebar();
+      });
+    });
+
+    // Mobile Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function openMobileSidebar() {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    // Filter & Search Listeners
+    document.getElementById('periodFilter').addEventListener('change', () => {prepareFilters();updateDashboard();});
+    document.getElementById('plantFilter').addEventListener('change', () => {prepareFilters();updateDashboard();});
+    document.getElementById('sectionFilter').addEventListener('change', updateDashboard);
+    document.getElementById('searchInput').addEventListener('input', updateDashboard);
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      updateDashboard();
+    });
+
+    lookup('syncBtn').addEventListener('click',()=>{
+      const icon=lookup('syncIcon');
+      icon.classList.add('rotate-180');
+      setTimeout(()=>icon.classList.remove('rotate-180'),500);
+      refresh();
+    });
+    window.addEventListener('DOMContentLoaded',()=>{
+      initCharts();
+      if(location.protocol==='file:'){
+        source=DEMO;
+        status().textContent='ข้อมูลตัวอย่าง · เปิดจากเครื่อง';
+        lookup('syncBtn').disabled=true;
+      }
+      setOptions('periodFilter',Object.keys(source?.days||{}).sort().reverse());
+      prepareFilters();updateDashboard();
+      if(location.protocol!=='file:'){
+        refresh();
+        setInterval(refresh,5*60*1000);
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+      }
+    });
+  </script>
+</body>
+</html>
