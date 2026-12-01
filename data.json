@@ -28,10 +28,10 @@
             "availDelta": "▼ -1.6 pp",
             "bd": 56.4,
             "bdDelta": "▲ +12.8 h",
-            "mtbf": 148.7,
-            "mtbfDelta": "▼ -22.1 h",
-            "mttr": 3.44,
-            "mttrDelta": "▲ +0.57 h",
+            "mtbf": 185,
+            "mtbfDelta": "▲ +14.2 h",
+            "mttr": 2.75,
+            "mttrDelta": "▼ -0.12 h",
             "pmComp": 96.2,
             "pmCompDelta": "▲ +0.8 pp",
             "ratioPm": 87.5,
@@ -68,7 +68,7 @@
               148,
               140,
               136,
-              148.7
+              185
             ],
             "mttr": [
               3.1,
@@ -76,7 +76,7 @@
               3.5,
               3.05,
               3.4,
-              3.44
+              2.75
             ],
             "pmJobs": [
               620,
